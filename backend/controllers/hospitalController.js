@@ -365,6 +365,9 @@ const getRequestMatches = async (req, res) => {
 // @desc    Record a donation (from a donor to this hospital)
 // @route   POST /api/hospitals/donations
 // @access  Private (hospital only)
+// @desc    Record a donation (from a donor to this hospital)
+// @route   POST /api/hospitals/donations
+// @access  Private (hospital only)
 const recordDonation = async (req, res) => {
   const { donor_id, donation_date, units_donated } = req.body;
 
@@ -376,7 +379,7 @@ const recordDonation = async (req, res) => {
   try {
     await client.query('BEGIN');
 
-    // Verify donor exists and is eligible? (optional)
+    // Verify donor exists and get their blood group
     const donorCheck = await client.query(
       'SELECT user_id, blood_group, last_donation_date, is_eligible FROM donors WHERE user_id = $1',
       [donor_id]
@@ -413,18 +416,26 @@ const recordDonation = async (req, res) => {
       [units_donated, req.user.id, bloodGroup]
     );
 
-    // Create notifications
+    // Create notifications – both now include blood group
     // For donor
     await client.query(
       `INSERT INTO notifications (user_id, message, type)
        VALUES ($1, $2, $3)`,
-      [donor_id, `Your donation of ${units_donated} unit(s) at ${req.user.name} on ${donation_date} was recorded. Thank you!`, 'donation']
+      [
+        donor_id,
+        `Your donation of ${units_donated} unit(s) (${bloodGroup}) at ${req.user.name} on ${donation_date} was recorded. Thank you!`,
+        'donation'
+      ]
     );
     // For hospital
     await client.query(
       `INSERT INTO notifications (user_id, message, type)
        VALUES ($1, $2, $3)`,
-      [req.user.id, `Donation of ${units_donated} unit(s) (${bloodGroup}) from donor ID ${donor_id} recorded.`, 'donation']
+      [
+        req.user.id,
+        `Donation of ${units_donated} unit(s) (${bloodGroup}) from donor ID ${donor_id} recorded.`,
+        'donation'
+      ]
     );
 
     await client.query('COMMIT');

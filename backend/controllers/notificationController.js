@@ -57,5 +57,17 @@ const markAllAsRead = async (req, res) => {
     res.status(500).json({ message: 'Server error' });
   }
 };
+// @desc    Delete all notifications for the logged-in user
+// @route   DELETE /api/notifications
+// @access  Private
+const deleteAllNotifications = async (req, res) => {
+  try {
+    await pool.query('DELETE FROM notifications WHERE user_id = $1', [req.user.id]);
+    res.json({ message: 'All notifications cleared' });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Server error' });
+  }
+};
 
-module.exports = { getNotifications, markAsRead, markAllAsRead };
+module.exports = { getNotifications, markAsRead, markAllAsRead, deleteAllNotifications };

@@ -1,183 +1,278 @@
 <template>
-  <div>
-    <h2 class="text-center text-3xl font-extrabold text-gray-900">Create a new account</h2>
-    <form class="mt-8 space-y-6" @submit.prevent="handleRegister">
-      <div class="space-y-4">
-        <!-- Basic fields -->
-        <div>
-          <label class="block text-sm font-medium text-gray-700">Full Name / Hospital Name</label>
-          <input
-            v-model="form.name"
-            type="text"
-            required
-            class="appearance-none relative block w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500"
-          />
-        </div>
-        <div>
-          <label class="block text-sm font-medium text-gray-700">Email</label>
-          <input
-            v-model="form.email"
-            type="email"
-            required
-            class="appearance-none relative block w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500"
-          />
-        </div>
-        <div>
-          <label class="block text-sm font-medium text-gray-700">Password</label>
-          <input
-            v-model="form.password"
-            type="password"
-            required
-            class="appearance-none relative block w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500"
-          />
-        </div>
-        <div>
-          <label class="block text-sm font-medium text-gray-700">Register as</label>
-          <select
-            v-model="form.role"
-            required
-            class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md"
+  <div
+    class="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary-50 via-white to-secondary-50 py-12 px-4 sm:px-6 lg:px-8"
+  >
+    <div class="max-w-md w-full">
+      <div class="text-center">
+        <div
+          class="inline-flex items-center justify-center h-16 w-16 rounded-full bg-primary-100 text-primary-600 mb-4"
+        >
+          <svg
+            class="h-10 w-10"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
           >
-            <option value="donor">Donor</option>
-            <option value="hospital">Hospital</option>
-          </select>
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"
+            />
+          </svg>
         </div>
+        <h2 class="text-3xl font-extrabold text-gray-900">Create Account</h2>
+        <p class="mt-2 text-sm text-gray-600">Join our life‑saving community</p>
+      </div>
 
-        <!-- Donor-specific fields -->
-        <template v-if="form.role === 'donor'">
+      <form class="mt-8 space-y-6" @submit.prevent="handleRegister">
+        <div class="space-y-4">
+          <!-- Basic fields -->
           <div>
-            <label class="block text-sm font-medium text-gray-700">Blood Group</label>
-            <select v-model="form.blood_group" required class="mt-1 block w-full border-gray-300 rounded-md shadow-sm">
-              <option value="">Select</option>
-              <option value="A+">A+</option>
-              <option value="A-">A-</option>
-              <option value="B+">B+</option>
-              <option value="B-">B-</option>
-              <option value="AB+">AB+</option>
-              <option value="AB-">AB-</option>
-              <option value="O+">O+</option>
-              <option value="O-">O-</option>
+            <label class="block text-sm font-medium text-gray-700"
+              >Full Name / Hospital Name</label
+            >
+            <input
+              v-model="form.name"
+              type="text"
+              required
+              class="input-field"
+            />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700">Email</label>
+            <input
+              v-model="form.email"
+              type="email"
+              required
+              class="input-field"
+            />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700"
+              >Password</label
+            >
+            <input
+              v-model="form.password"
+              type="password"
+              required
+              class="input-field"
+            />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700"
+              >Register as</label
+            >
+            <select v-model="form.role" required class="input-field">
+              <option value="donor">Donor</option>
+              <option value="hospital">Hospital</option>
             </select>
           </div>
-          <div>
-            <label class="block text-sm font-medium text-gray-700">City</label>
-            <input v-model="form.city" type="text" required class="mt-1 block w-full border-gray-300 rounded-md shadow-sm" />
-          </div>
-          <div>
-            <label class="block text-sm font-medium text-gray-700">Phone</label>
-            <input v-model="form.phone" type="tel" required class="mt-1 block w-full border-gray-300 rounded-md shadow-sm" />
-          </div>
-          <div>
-            <label class="block text-sm font-medium text-gray-700">Date of Birth</label>
-            <input v-model="form.date_of_birth" type="date" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm" />
-          </div>
-          <div>
-            <label class="block text-sm font-medium text-gray-700">Weight (kg)</label>
-            <input v-model.number="form.weight" type="number" step="0.1" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm" />
-          </div>
-        </template>
 
-        <!-- Hospital-specific fields -->
-        <template v-if="form.role === 'hospital'">
-          <div>
-            <label class="block text-sm font-medium text-gray-700">City</label>
-            <input v-model="form.city" type="text" required class="mt-1 block w-full border-gray-300 rounded-md shadow-sm" />
-          </div>
-          <div>
-            <label class="block text-sm font-medium text-gray-700">Phone</label>
-            <input v-model="form.phone" type="tel" required class="mt-1 block w-full border-gray-300 rounded-md shadow-sm" />
-          </div>
-          <div>
-            <label class="block text-sm font-medium text-gray-700">Address</label>
-            <textarea v-model="form.address" rows="2" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm"></textarea>
-          </div>
-          <div>
-            <label class="block text-sm font-medium text-gray-700">Registration Number (Optional)</label>
-            <input v-model="form.registration_number" type="text" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm" />
-          </div>
-        </template>
-      </div>
+          <!-- Donor-specific fields -->
+          <template v-if="form.role === 'donor'">
+            <div>
+              <label class="block text-sm font-medium text-gray-700"
+                >Blood Group</label
+              >
+              <select v-model="form.blood_group" required class="input-field">
+                <option value="">Select</option>
+                <option value="A+">A+</option>
+                <option value="A-">A-</option>
+                <option value="B+">B+</option>
+                <option value="B-">B-</option>
+                <option value="AB+">AB+</option>
+                <option value="AB-">AB-</option>
+                <option value="O+">O+</option>
+                <option value="O-">O-</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700"
+                >City</label
+              >
+              <input
+                v-model="form.city"
+                type="text"
+                required
+                class="input-field"
+              />
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700"
+                >Phone</label
+              >
+              <input
+                v-model="form.phone"
+                type="tel"
+                required
+                class="input-field"
+              />
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700"
+                >Date of Birth</label
+              >
+              <input
+                v-model="form.date_of_birth"
+                type="date"
+                class="input-field"
+              />
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700"
+                >Weight (kg)</label
+              >
+              <input
+                v-model.number="form.weight"
+                type="number"
+                step="0.1"
+                class="input-field"
+              />
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700"
+                >Referrer Email (optional)</label
+              >
+              <input
+                v-model="form.referrer_email"
+                type="email"
+                class="input-field"
+                placeholder="If someone referred you"
+              />
+            </div>
+          </template>
 
-      <div>
-        <button
-          type="submit"
-          class="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+          <!-- Hospital-specific fields -->
+          <template v-if="form.role === 'hospital'">
+            <div>
+              <label class="block text-sm font-medium text-gray-700"
+                >City</label
+              >
+              <input
+                v-model="form.city"
+                type="text"
+                required
+                class="input-field"
+              />
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700"
+                >Phone</label
+              >
+              <input
+                v-model="form.phone"
+                type="tel"
+                required
+                class="input-field"
+              />
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700"
+                >Address</label
+              >
+              <textarea
+                v-model="form.address"
+                rows="2"
+                class="input-field"
+              ></textarea>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700"
+                >Registration Number (Optional)</label
+              >
+              <input
+                v-model="form.registration_number"
+                type="text"
+                class="input-field"
+              />
+            </div>
+          </template>
+        </div>
+
+        <div
+          v-if="error"
+          class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg"
         >
-          Register
-        </button>
-      </div>
-      <div class="text-sm text-center">
-        <router-link to="/login" class="font-medium text-blue-600 hover:text-blue-500">
-          Already have an account? Sign in
-        </router-link>
-      </div>
-      <div v-if="error" class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
-        {{ error }}
-      </div>
-    </form>
+          {{ error }}
+        </div>
+
+        <button type="submit" class="btn-primary w-full">Register</button>
+
+        <div class="text-sm text-center">
+          <router-link
+            to="/login"
+            class="font-medium text-primary-600 hover:text-primary-500 transition-colors"
+          >
+            Already have an account? Sign in
+          </router-link>
+        </div>
+      </form>
+    </div>
   </div>
 </template>
 
 <script setup>
-import { ref, reactive } from 'vue'
-import { useRouter } from 'vue-router'
-import { useAuthStore } from '../../stores/auth'
+import { ref, reactive } from "vue";
+import { useRouter } from "vue-router";
+import { useAuthStore } from "../../stores/auth";
 
-const router = useRouter()
-const authStore = useAuthStore()
-const error = ref('')
+const router = useRouter();
+const authStore = useAuthStore();
+const error = ref("");
 
 const form = reactive({
-  name: '',
-  email: '',
-  password: '',
-  role: 'donor',
+  name: "",
+  email: "",
+  password: "",
+  role: "donor",
   // donor fields
-  blood_group: '',
-  city: '',
-  phone: '',
-  date_of_birth: '',
+  blood_group: "",
+  city: "",
+  phone: "",
+  date_of_birth: "",
   weight: null,
+  referrer_email: "", // NEW
   // hospital fields
-  address: '',
-  registration_number: ''
-})
+  address: "",
+  registration_number: "",
+});
 
 const handleRegister = async () => {
-  error.value = ''
+  error.value = "";
   // Build payload based on role
   const payload = {
     name: form.name,
     email: form.email,
     password: form.password,
-    role: form.role
-  }
-  if (form.role === 'donor') {
+    role: form.role,
+  };
+  if (form.role === "donor") {
     if (!form.blood_group || !form.city || !form.phone) {
-      error.value = 'Please fill all donor details (blood group, city, phone)'
-      return
+      error.value = "Please fill all donor details (blood group, city, phone)";
+      return;
     }
-    payload.blood_group = form.blood_group
-    payload.city = form.city
-    payload.phone = form.phone
-    payload.date_of_birth = form.date_of_birth || null
-    payload.weight = form.weight || null
-  } else if (form.role === 'hospital') {
+    payload.blood_group = form.blood_group;
+    payload.city = form.city;
+    payload.phone = form.phone;
+    payload.date_of_birth = form.date_of_birth || null;
+    payload.weight = form.weight || null;
+    payload.referrer_email = form.referrer_email || null; // NEW
+  } else if (form.role === "hospital") {
     if (!form.city || !form.phone) {
-      error.value = 'Please fill hospital city and phone'
-      return
+      error.value = "Please fill hospital city and phone";
+      return;
     }
-    payload.city = form.city
-    payload.phone = form.phone
-    payload.address = form.address || null
-    payload.registration_number = form.registration_number || null
-    // For hospitals, we also need to send "hospital_name" or use name? The backend expects "name" as hospital name and also "hospital_name" fallback? Let's check donorController.js: it uses extra.name as hospital name if provided, otherwise name. So we can just send name.
+    payload.city = form.city;
+    payload.phone = form.phone;
+    payload.address = form.address || null;
+    payload.registration_number = form.registration_number || null;
   }
-  const result = await authStore.register(payload)
+  const result = await authStore.register(payload);
   if (result.success) {
-    router.push('/')
+    router.push("/");
   } else {
-    error.value = result.message
+    error.value = result.message;
   }
-}
+};
 </script>

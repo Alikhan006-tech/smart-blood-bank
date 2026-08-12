@@ -1,77 +1,150 @@
 <template>
   <div>
-    <h2 class="text-2xl font-bold mb-6">Eligible Donors for Request #{{ requestId }}</h2>
-    
-    <!-- Loading State -->
-    <div v-if="loading" class="text-center py-8">
-      <div class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+    <div class="mb-6">
+      <h2 class="text-2xl font-bold text-gray-800">
+        Eligible Donors for Request {{ $route.params.id }}
+      </h2>
+      <p class="text-gray-500">Contact eligible donors</p>
     </div>
 
-    <!-- Error State -->
-    <div v-else-if="error" class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+    <div v-if="loading" class="text-center py-8">
+      <div
+        class="inline-block animate-spin rounded-full h-8 w-8 border-4 border-primary-600 border-t-transparent"
+      ></div>
+    </div>
+
+    <div
+      v-else-if="error"
+      class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg"
+    >
       {{ error }}
     </div>
 
-    <!-- No Donors -->
-    <div v-else-if="hospitalStore.matches.length === 0" class="bg-white rounded-lg shadow p-8 text-center text-gray-500">
-      <p class="text-lg">No eligible donors found.</p>
-      <p class="text-sm mt-2">Try expanding the search area or waiting for new donors.</p>
-    </div>
-
-    <!-- Donors Table -->
-    <div v-else class="bg-white rounded-lg shadow overflow-hidden">
-      <table class="min-w-full divide-y divide-gray-200">
-        <thead class="bg-gray-50">
-          <tr>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Donor Name</th>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Blood Group</th>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">City</th>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Phone</th>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Last Donation</th>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Health Score</th>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Credits</th>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
-          </tr>
-        </thead>
-        <tbody class="bg-white divide-y divide-gray-200">
-          <tr v-for="donor in hospitalStore.matches" :key="donor.user_id">
-            <td class="px-6 py-4 whitespace-nowrap">{{ donor.name }}</td>
-            <td class="px-6 py-4 whitespace-nowrap">{{ donor.blood_group }}</td>
-            <td class="px-6 py-4 whitespace-nowrap">{{ donor.city }}</td>
-            <td class="px-6 py-4 whitespace-nowrap">{{ donor.phone }}</td>
-            <td class="px-6 py-4 whitespace-nowrap">{{ donor.last_donation_date || 'Never' }}</td>
-            <td class="px-6 py-4 whitespace-nowrap">{{ donor.health_score }}</td>
-            <td class="px-6 py-4 whitespace-nowrap">{{ donor.credits || 0 }}</td>
-            <td class="px-6 py-4 whitespace-nowrap">
-              <button @click="contactDonor(donor)" class="text-blue-600 hover:text-blue-900 text-sm font-medium">
-                Contact
-              </button>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+    <div v-else class="card overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-gray-200">
+          <thead class="bg-gray-50">
+            <tr>
+              <th
+                class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+              >
+                Donor Name
+              </th>
+              <th
+                class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+              >
+                Blood Group
+              </th>
+              <th
+                class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+              >
+                City
+              </th>
+              <th
+                class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+              >
+                Last Donation
+              </th>
+              <th
+                class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+              >
+                Eligibility
+              </th>
+              <th
+                class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+              >
+                Actions
+              </th>
+            </tr>
+          </thead>
+          <tbody class="bg-white divide-y divide-gray-200">
+            <tr
+              v-for="donor in matches"
+              :key="donor.user_id"
+              class="hover:bg-gray-50 transition-colors"
+            >
+              <td class="px-6 py-4 whitespace-nowrap">{{ donor.name }}</td>
+              <td class="px-6 py-4 whitespace-nowrap">
+                {{ donor.blood_group }}
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap">{{ donor.city }}</td>
+              <td class="px-6 py-4 whitespace-nowrap">
+                {{
+                  donor.last_donation_date
+                    ? formatDate(donor.last_donation_date)
+                    : "Never"
+                }}
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap">
+                <span
+                  :class="
+                    donor.is_eligible
+                      ? 'bg-green-100 text-green-800'
+                      : 'bg-red-100 text-red-800'
+                  "
+                  class="px-2 py-0.5 inline-flex text-xs font-semibold rounded-full"
+                >
+                  {{ donor.is_eligible ? "Eligible" : "Not eligible" }}
+                </span>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap">
+                <button
+                  @click="contactDonor(donor)"
+                  class="text-blue-600 hover:text-blue-800 text-sm font-medium"
+                >
+                  Contact
+                </button>
+              </td>
+            </tr>
+            <tr v-if="matches.length === 0">
+              <td colspan="6" class="px-6 py-8 text-center text-gray-500">
+                No eligible donors found for this request.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </div>
 </template>
 
 <script setup>
-import { computed, onMounted } from 'vue';
-import { useRoute } from 'vue-router';
-import { useHospitalStore } from '../../stores/hospital';
+import { ref, onMounted } from "vue";
+import { useRoute } from "vue-router";
+import { useRequestStore } from "../../stores/request";
 
 const route = useRoute();
-const hospitalStore = useHospitalStore();
+const requestStore = useRequestStore();
 
-const requestId = route.params.id;
-const loading = computed(() => hospitalStore.loading);
-const error = computed(() => hospitalStore.error);
+const loading = ref(false);
+const error = ref(null);
+const matches = ref([]);
 
-const contactDonor = (donor) => {
-  // This could open a modal or mailto link. For now, alert.
-  alert(`Contact ${donor.name} at ${donor.phone}`);
+const formatDate = (dateString) => {
+  if (!dateString) return "";
+  const date = new Date(dateString);
+  return date.toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  });
 };
 
-onMounted(() => {
-  hospitalStore.fetchMatches(requestId);
+const contactDonor = (donor) => {
+  alert(`Contact ${donor.name} at phone number: ${donor.phone}`);
+};
+
+onMounted(async () => {
+  const requestId = route.params.id;
+  loading.value = true;
+  error.value = null;
+  try {
+    await requestStore.fetchMatches(requestId);
+    matches.value = requestStore.matches;
+  } catch (err) {
+    error.value = "Failed to load matches.";
+  } finally {
+    loading.value = false;
+  }
 });
 </script>
