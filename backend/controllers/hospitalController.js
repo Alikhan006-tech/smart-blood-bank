@@ -254,23 +254,41 @@ const createRequest = async (req, res) => {
   }
 };
 
-// @desc    Get all requests for this hospital
+// @desc    Get all requests for this hospital (own + donor requests in same city)
 // @route   GET /api/hospitals/requests
 // @access  Private (hospital only)
 const getRequests = async (req, res) => {
   try {
+    // Get hospital's city
+    const hospitalCity = await pool.query(
+      'SELECT city FROM hospitals WHERE user_id = $1',
+      [req.user.id]
+    );
+    const city = hospitalCity.rows[0]?.city;
+
+    if (!city) {
+      return res.status(404).json({ message: 'Hospital city not found' });
+    }
+
+    // Fetch requests:
+    // 1. Own requests (hospital_id = req.user.id)
+    // 2. Donor/patient requests (hospital_id IS NULL) from donors in the same city
     const requests = await pool.query(
-      `SELECT * FROM requests 
-       WHERE hospital_id = $1 
+      `SELECT r.* 
+       FROM requests r
+       LEFT JOIN donors d ON r.donor_id = d.user_id
+       WHERE r.hospital_id = $1 
+          OR (r.hospital_id IS NULL AND d.city = $2)
        ORDER BY 
-         CASE urgency 
+         CASE r.urgency 
            WHEN 'emergency' THEN 1
            WHEN 'urgent' THEN 2
            ELSE 3
          END,
-         created_at DESC`,
-      [req.user.id]
+         r.created_at DESC`,
+      [req.user.id, city]
     );
+
     res.json(requests.rows);
   } catch (error) {
     console.error(error);
@@ -283,22 +301,48 @@ const getRequests = async (req, res) => {
 // @access  Private (hospital only)
 const updateRequestStatus = async (req, res) => {
   const { id } = req.params;
-  const { status } = req.body; // 'fulfilled' or 'cancelled'
+  const { status } = req.body;
 
   if (!['fulfilled', 'cancelled'].includes(status)) {
     return res.status(400).json({ message: 'Invalid status' });
   }
 
   try {
-    // Ensure request belongs to this hospital
+    // Get the request and check if the hospital is allowed to update it
+    // Allowed if: hospital owns the request OR it's a donor request in the same city
     const request = await pool.query(
-      'SELECT * FROM requests WHERE id = $1 AND hospital_id = $2',
-      [id, req.user.id]
+      `SELECT r.*, h.city AS hospital_city 
+       FROM requests r
+       LEFT JOIN hospitals h ON r.hospital_id = h.user_id
+       LEFT JOIN donors d ON r.donor_id = d.user_id
+       WHERE r.id = $1`,
+      [id]
     );
+
     if (request.rows.length === 0) {
       return res.status(404).json({ message: 'Request not found' });
     }
 
+    const reqData = request.rows[0];
+
+    // Get hospital's city
+    const hospitalCity = await pool.query(
+      'SELECT city FROM hospitals WHERE user_id = $1',
+      [req.user.id]
+    );
+    const city = hospitalCity.rows[0]?.city;
+
+    // Check authorization:
+    // 1. Hospital owns the request
+    // 2. OR it's a donor request (hospital_id IS NULL) and the donor's city matches the hospital's city
+    const isOwnRequest = reqData.hospital_id === req.user.id;
+    const isDonorRequestSameCity = reqData.hospital_id === null && reqData.city === city;
+
+    if (!isOwnRequest && !isDonorRequestSameCity) {
+      return res.status(403).json({ message: 'Forbidden: You cannot manage this request' });
+    }
+
+    // Update the status
     await pool.query(
       'UPDATE requests SET status = $1 WHERE id = $2',
       [status, id]

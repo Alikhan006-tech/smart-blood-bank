@@ -21,7 +21,8 @@ CREATE TABLE donors (
     is_eligible BOOLEAN DEFAULT TRUE,
     health_score INTEGER DEFAULT 100,
     credits INTEGER DEFAULT 0,
-    medical_history TEXT
+    medical_history TEXT,
+    referrer_id INTEGER REFERENCES donors(user_id) ON DELETE SET NULL
 );
 
 CREATE TABLE hospitals (
