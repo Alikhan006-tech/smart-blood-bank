@@ -26,14 +26,24 @@
           </div>
           <div>
             <label for="password" class="sr-only">Password</label>
-            <input
-              id="password"
-              v-model="password"
-              type="password"
-              required
-              class="input-field"
-              placeholder="Password"
-            />
+            <div class="relative">
+              <input
+                id="password"
+                v-model="password"
+                :type="showPassword ? 'text' : 'password'"
+                required
+                class="input-field pr-10"
+                placeholder="Password"
+              />
+              <button
+                type="button"
+                @click="showPassword = !showPassword"
+                class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600"
+              >
+                <EyeIcon v-if="!showPassword" class="h-5 w-5" />
+                <EyeSlashIcon v-else class="h-5 w-5" />
+              </button>
+            </div>
           </div>
         </div>
 
@@ -41,11 +51,7 @@
           {{ error }}
         </div>
 
-        <div>
-          <button type="submit" class="btn-primary w-full">
-            Sign in
-          </button>
-        </div>
+        <button type="submit" class="btn-primary w-full">Sign in</button>
 
         <div class="text-sm text-center">
           <router-link to="/register" class="font-medium text-primary-600 hover:text-primary-500 transition-colors">
@@ -61,12 +67,14 @@
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '../../stores/auth';
+import { EyeIcon, EyeSlashIcon } from '@heroicons/vue/24/outline';
 
 const authStore = useAuthStore();
 const router = useRouter();
 const email = ref('');
 const password = ref('');
 const error = ref('');
+const showPassword = ref(false); // 👈 new toggle state
 
 const handleLogin = async () => {
   error.value = '';
